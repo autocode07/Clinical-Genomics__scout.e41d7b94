@@ -33,17 +33,29 @@ def get_sub_category(alt_len, ref_len, category, svtype=None):
     Returns:
         subcategory(str)
     """
-    subcategory = ''
-    
-    if category in ('snv', 'indel', 'cancer'):
-        if ref_len == alt_len:
-            subcategory = 'snv'
+    if category == 'sv':
+        if svtype:
+            return svtype
         else:
-            subcategory = 'indel'
-    elif category == 'sv':
-        subcategory = svtype
+            # Default to 'sv' if no svtype provided, but this shouldn't happen
+            return 'sv'
     
-    return subcategory
+    elif category in ('snv', 'indel', 'cancer'):
+        # Single nucleotide variant
+        if ref_len == 1 and alt_len == 1:
+            return 'snv'
+        # Deletion
+        elif ref_len > alt_len:
+            return 'del'
+        # Insertion  
+        elif ref_len < alt_len:
+            return 'ins'
+        # Other indel
+        else:
+            return 'indel'
+    
+    # Default fallback
+    return 'indel'
 
 def get_length(alt_len, ref_len, category, pos, end, svtype=None, svlen=None):
     """Return the length of a variant
